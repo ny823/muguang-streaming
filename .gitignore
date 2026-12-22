@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.scratch/
+vibe_images/
+previews/
+*.log
+tsconfig.tsbuildinfo
+.DS_Store
+
+# 与本项目无关的其他工程和部署文件
+.deploy/
+todo-reminder/
+twc-tmp/
+uqh-release/
+uqh-tmp/
