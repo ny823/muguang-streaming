@@ -70,6 +70,11 @@ function formatRuntime(movie: Movie): string {
   return '片长未知'
 }
 
+function asset(url: string): string {
+  if (/^(https?:|data:)/.test(url)) return url
+  return import.meta.env.BASE_URL + url.replace(/^\//, '')
+}
+
 function posterSrcSet(movie: Movie): string {
   const seen = new Set<string>()
   return ([
@@ -79,7 +84,7 @@ function posterSrcSet(movie: Movie): string {
     [movie.poster, 1792],
   ] as Array<[string, number]>)
     .filter(([url]) => Boolean(url) && !seen.has(url) && seen.add(url))
-    .map(([url, width]) => `${url} ${width}w`)
+    .map(([url, width]) => `${asset(url)} ${width}w`)
     .join(', ')
 }
 
@@ -184,7 +189,7 @@ function MovieCard({
       <div className="movie-artwork">
         <button className="artwork-button" onClick={() => onSelect(movie)} aria-label={`查看《${movie.title}》详情`}>
           <img
-            src={movie.posterThumbnail}
+            src={asset(movie.posterThumbnail)}
             srcSet={posterSrcSet(movie)}
             sizes="(max-width: 1024px) 50vw, 320px"
             alt={`${movie.title}艺术封面`}
@@ -415,7 +420,7 @@ export default function App() {
           <img
             key={featured.id}
             className="hero-backdrop"
-            src={featured.poster}
+            src={asset(featured.poster)}
             srcSet={posterSrcSet(featured)}
             sizes="100vw"
             alt=""
@@ -460,7 +465,7 @@ export default function App() {
                       onClick={() => setFeaturedIndex(index)}
                       aria-label={`精选${movie.title}`}
                     >
-                      <img src={movie.posterThumbnail} alt="" decoding="async" fetchPriority="low" />
+                      <img src={asset(movie.posterThumbnail)} alt="" decoding="async" fetchPriority="low" />
                     </button>
                   ))}
                 </div>
@@ -587,7 +592,7 @@ export default function App() {
             <button className="modal-close" onClick={() => setSelectedMovie(null)} aria-label="关闭详情"><X size={21} /></button>
             <div className="detail-artwork">
               <img
-                src={selectedMovie.posterMedium}
+                src={asset(selectedMovie.posterMedium)}
                 srcSet={posterSrcSet(selectedMovie)}
                 sizes="(max-width: 700px) calc(100vw - 24px), 900px"
                 alt={`${selectedMovie.title}艺术封面`}
@@ -657,7 +662,7 @@ export default function App() {
                 <VideoPlayer
                   key={`${playing.movie.id}-${playing.video}-${videoKey}`}
                   src={playing.video}
-                  poster={playing.movie.posterMedium}
+                  poster={asset(playing.movie.posterMedium)}
                   onError={handleVideoError}
                 />
               )}
@@ -692,7 +697,7 @@ export default function App() {
               ) : (
                 (drawerTab === '收藏' ? favoriteMovies : historyMovies).map((movie, index) => (
                   <article className="drawer-movie" key={movie.id}>
-                    <button className="drawer-poster" onClick={() => { setDrawerOpen(false); setSelectedMovie(movie) }}><img src={movie.posterThumbnail} alt="" decoding="async" /></button>
+                    <button className="drawer-poster" onClick={() => { setDrawerOpen(false); setSelectedMovie(movie) }}><img src={asset(movie.posterThumbnail)} alt="" decoding="async" /></button>
                     <div className="drawer-movie-info">
                       {drawerTab === '历史' && index === 0 && <span className="recent-label">最近观看</span>}
                       <h3>{movie.title}</h3><p>{movie.year > 0 ? `${movie.year} · ` : ''}{formatRuntime(movie)}</p>
